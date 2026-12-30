@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulsarGuard NB — Deteksi Bintang Pulsar (Gaussian Naive Bayes)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">✦</div>
+      <div>
+        <div class="brand-title">PulsarGuard NB</div>
+        <div class="brand-sub">TA 10 • Gaussian Naive Bayes</div>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <button class="nav-btn active" onclick="switchTab('overview', this)">◈ &nbsp;Overview & KPI</button>
+      <button class="nav-btn" onclick="switchTab('simulator', this)">⚡ &nbsp;Simulasi Prediksi</button>
+      <button class="nav-btn" onclick="switchTab('gallery', this)">📊 &nbsp;Grafik EDA & Evaluasi</button>
+      <button class="nav-btn" onclick="switchTab('proba', this)">🎯 &nbsp;Analisis Probabilitas</button>
+      <button class="nav-btn" onclick="switchTab('about', this)">📘 &nbsp;Teori & Dataset</button>
+    </nav>
+
+    <div class="student-card">
+      <strong>Sigit Miraj Permana</strong>
+      <span>NIM 301240037 • Kelas 5B</span><br />
+      <span>Teknik Informatika • UNIBBA</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- TAB 1: OVERVIEW -->
+    <section id="overview" class="tab-pane active">
+      <div class="hero">
+        <div class="badge-row">
+          <span class="badge badge-indigo">✦ Anti-Mainstream Case Study</span>
+          <span class="badge badge-teal">HTRU2 Radio Astronomy</span>
+          <span class="badge badge-amber">Seed: {{ metrics.seed }}</span>
+        </div>
+        <h1>Klasifikasi Bintang Pulsar dengan <span>Gaussian Naive Bayes</span></h1>
+        <p>
+          Membedakan sinyal bintang neutron berputar cepat (<strong>Pulsar Star</strong>) dari derau interferensi radio
+          (<strong>RFI Noise</strong>) menggunakan pendekatan probabilistik Teorema Bayes, pra-pemrosesan <code>LabelEncoder</code>
+          serta <code>StandardScaler</code>, dan visualisasi <code>predict_proba</code> real-time.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn-primary" onclick="switchTab('simulator', document.querySelectorAll('.nav-btn')[1])">⚡ Coba Simulasi Prediksi</button>
+          <a class="btn-outline" href="{{ metrics.kaggle_url }}" target="_blank" rel="noopener">↗ Buka Dataset Kaggle</a>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Akurasi Uji (Test)</div>
+          <div class="kpi-val">{{ "%.2f"|format(metrics.accuracy_test * 100) }}%</div>
+          <div class="kpi-sub">Split 80% Train / 20% Test ({{ metrics.test_rows }} sampel)</div>
+        </div>
+        <div class="kpi-card teal">
+          <div class="kpi-label">Skor ROC-AUC</div>
+          <div class="kpi-val">{{ "%.4f"|format(metrics.roc_auc) }}</div>
+          <div class="kpi-sub">Daya pisah probabilistik Pulsar vs Noise</div>
+        </div>
+        <div class="kpi-card rose">
+          <div class="kpi-label">Recall (Pulsar)</div>
+          <div class="kpi-val">{{ "%.2f"|format(metrics.recall * 100) }}%</div>
+          <div class="kpi-sub">Presisi: {{ "%.2f"|format(metrics.precision * 100) }}% • F1: {{ "%.2f"|format(metrics.f1_score * 100) }}%</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">10-Fold CV Mean</div>
+          <div class="kpi-val">{{ "%.2f"|format(metrics.cv_mean * 100) }}%</div>
+          <div class="kpi-sub">Std Dev: ±{{ "%.2f"|format(metrics.cv_std * 100) }}%</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Ringkasan Hasil 2 Data Dummy Kontras</div>
+        <div class="card-desc">Sesuai panduan modul praktikum (TA-11 / Modul 12 Naive Bayes): perbandingan dua profil sinyal berlawanan.</div>
+        <div class="kpi-grid" style="margin-bottom:0;">
+          <div class="kpi-card teal">
+            <div class="kpi-label">{{ metrics.dummy_predictions.signal_a.name }}</div>
+            <div class="kpi-val" style="font-size:20px;">{{ "PULSAR (1)" if metrics.dummy_predictions.signal_a.pred == 1 else "NOISE (0)" }}</div>
+            <div class="kpi-sub">{{ metrics.dummy_predictions.signal_a.desc }}<br/><strong>Keyakinan: {{ metrics.dummy_predictions.signal_a.proba_pulsar }}% Pulsar</strong></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">{{ metrics.dummy_predictions.signal_b.name }}</div>
+            <div class="kpi-val" style="font-size:20px;">{{ "PULSAR (1)" if metrics.dummy_predictions.signal_b.pred == 1 else "NOISE (0)" }}</div>
+            <div class="kpi-sub">{{ metrics.dummy_predictions.signal_b.desc }}<br/><strong>Keyakinan: {{ metrics.dummy_predictions.signal_b.proba_noise }}% Noise</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SIMULATOR -->
+    <section id="simulator" class="tab-pane">
+      <div class="card">
+        <div class="card-title">Simulasi Prediksi Real-Time (<code>predict_proba</code>)</div>
+        <div class="card-desc">Masukkan parameter sinyal radio teleskop atau gunakan tombol preset untuk menguji 2 skenario data dummy kontras.</div>
+
+        <div class="preset-bar">
+          <button type="button" class="btn-outline" onclick="applyPreset('pulsar')">✦ Preset Sinyal A (Kandidat Pulsar)</button>
+          <button type="button" class="btn-outline" onclick="applyPreset('noise')">◈ Preset Sinyal B (Derau Radio / RFI)</button>
+        </div>
+
+        <div class="sim-grid">
+          <form onsubmit="runPrediction(event)">
+            <div class="form-grid">
+              <div class="field"><label>Mean Integrated Profile</label><input id="Mean_Integrated" type="number" step="0.01" value="116.5" required /></div>
+              <div class="field"><label>SD Integrated Profile</label><input id="SD_Integrated" type="number" step="0.01" value="47.3" required /></div>
+              <div class="field"><label>Excess Kurtosis Integrated</label><input id="Kurtosis_Integrated" type="number" step="0.01" value="0.21" required /></div>
+              <div class="field"><label>Skewness Integrated</label><input id="Skewness_Integrated" type="number" step="0.01" value="0.38" required /></div>
+              <div class="field"><label>Mean DM-SNR Curve</label><input id="Mean_DMSNR" type="number" step="0.01" value="3.3" required /></div>
+              <div class="field"><label>SD DM-SNR Curve</label><input id="SD_DMSNR" type="number" step="0.01" value="23.2" required /></div>
+              <div class="field"><label>Excess Kurtosis DM-SNR</label><input id="Kurtosis_DMSNR" type="number" step="0.01" value="8.86" required /></div>
+              <div class="field"><label>Skewness DM-SNR Curve</label><input id="Skewness_DMSNR" type="number" step="0.01" value="73.7" required /></div>
+              <div class="field" style="grid-column: span 2;">
+                <label>Observation Band (Kategorikal → LabelEncoder)</label>
+                <select id="Observation_Band">
+                  <option value="L-Band">L-Band (1.4 GHz)</option>
+                  <option value="S-Band">S-Band (2.0 GHz)</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:16px;">
+              <button type="submit" class="btn-primary">⚡ Jalankan Prediksi Gaussian NB</button>
+            </div>
+          </form>
+
+          <div class="result-box">
+            <div><span id="resBadge" class="result-status noise">SIAP MEMPREDIKSI</span></div>
+            <div id="resHeadline" class="result-headline">Noise / Non-Pulsar (RFI)</div>
+            <div id="resCertainty" style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+              Klik tombol prediksi atau pilih preset untuk melihat probabilitas posterior.
+            </div>
+
+            <div class="prob-bar-wrap">
+              <div class="prob-label-row"><span>Probabilitas Pulsar Star (Kelas 1)</span><span id="pPulsarTxt">0.00%</span></div>
+              <div class="prob-track"><div id="pPulsarBar" class="prob-fill teal" style="width:0%"></div></div>
+            </div>
+
+            <div class="prob-bar-wrap">
+              <div class="prob-label-row"><span>Probabilitas Noise / RFI (Kelas 0)</span><span id="pNoiseTxt">100.00%</span></div>
+              <div class="prob-track"><div id="pNoiseBar" class="prob-fill indigo" style="width:100%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GALLERY -->
+    <section id="gallery" class="tab-pane">
+      <div class="card">
+        <div class="card-title">Galeri Grafik Pelatihan, KDE & Evaluasi</div>
+        <div class="card-desc">Klik gambar mana pun untuk memperbesar (lightbox). Seluruh grafik dirancang dengan latar belakang terang agar siap dimasukkan ke laporan akademik.</div>
+        <div class="gallery-grid">
+          <div class="chart-card" onclick="openLightbox('{{ url_for('static', filename='images/kde_integrated_profile.png') }}')">
+            <img src="{{ url_for('static', filename='images/kde_integrated_profile.png') }}" alt="KDE Integrated Profile" />
+            <div class="cap">1. KDE Plot: Integrated Pulse Profile (Mean & Kurtosis)</div>
+          </div>
+          <div class="chart-card" onclick="openLightbox('{{ url_for('static', filename='images/kde_dmsnr_curve.png') }}')">
+            <img src="{{ url_for('static', filename='images/kde_dmsnr_curve.png') }}" alt="KDE DM-SNR Curve" />
+            <div class="cap">2. KDE Plot: DM-SNR Curve (Std Dev & Kurtosis)</div>
+          </div>
+          <div class="chart-card" onclick="openLightbox('{{ url_for('static', filename='images/confusion_matrix.png') }}')">
+            <img src="{{ url_for('static', filename='images/confusion_matrix.png') }}" alt="Confusion Matrix" />
+            <div class="cap">3. Confusion Matrix Gaussian Naive Bayes</div>
+          </div>
+          <div class="chart-card" onclick="openLightbox('{{ url_for('static', filename='images/roc_curve.png') }}')">
+            <img src="{{ url_for('static', filename='images/roc_curve.png') }}" alt="ROC Curve" />
+            <div class="cap">4. Kurva ROC & AUC Score</div>
+          </div>
+          <div class="chart-card" onclick="openLightbox('{{ url_for('static', filename='images/cv_scores.png') }}')">
+            <img src="{{ url_for('static', filename='images/cv_scores.png') }}" alt="10-Fold Cross Validation" />
+            <div class="cap">5. Akurasi 10-Fold Cross-Validation</div>
+          </div>
+          <div class="chart-card" onclick="openLightbox('{{ url_for('static', filename='images/feature_separation.png') }}')">
+            <img src="{{ url_for('static', filename='images/feature_separation.png') }}" alt="Feature Separation" />
+            <div class="cap">6. Kekuatan Pemisahan Fitur (Z-Score Separation)</div>
+          </div>
+          <div class="chart-card" onclick="openLightbox('{{ url_for('static', filename='images/proba_confidence.png') }}')">
+            <img src="{{ url_for('static', filename='images/proba_confidence.png') }}" alt="Dummy Probability Confidence" />
+            <div class="cap">7. Output predict_proba pada 2 Data Dummy Kontras</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROBA ANALYSIS -->
+    <section id="proba" class="tab-pane">
+      <div class="card">
+        <div class="card-title">Analisis Probabilitas (<code>predict_proba</code>) Data Uji</div>
+        <div class="card-desc">Menampilkan tingkat keyakinan posterior Gaussian Naive Bayes pada sampel data uji untuk mengevaluasi seberapa tegas keputusan model.</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Idx Test</th><th>Mean Int.</th><th>Kurtosis Int.</th><th>Mean DM-SNR</th>
+                <th>Aktual</th><th>Prediksi</th><th>P(Noise)</th><th>P(Pulsar)</th><th>Keyakinan</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in metrics.sample_proba_analysis %}
+              <tr>
+                <td>#{{ r.index }}</td>
+                <td>{{ r.mean_integrated }}</td>
+                <td>{{ r.kurtosis_integrated }}</td>
+                <td>{{ r.mean_dmsnr }}</td>
+                <td>{{ "Pulsar (1)" if r.actual == 1 else "Noise (0)" }}</td>
+                <td><strong>{{ "Pulsar (1)" if r.predicted == 1 else "Noise (0)" }}</strong></td>
+                <td>{{ r.proba_noise }}%</td>
+                <td>{{ r.proba_pulsar }}%</td>
+                <td><strong>{{ r.confidence }}%</strong></td>
+                <td><span class="{{ 'pill-ok' if r.status == 'Benar' else 'pill-err' }}">{{ r.status }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ABOUT -->
+    <section id="about" class="tab-pane">
+      <div class="card">
+        <div class="card-title">Teorema Bayes & Informasi Dataset HTRU2</div>
+        <p class="card-desc">Algoritma Gaussian Naive Bayes menghitung peluang posterior kelas berdasarkan asumsi independensi kondisional antar fitur berdistribusi normal.</p>
+        <div class="formula">P(c | X) = [ P(X | c) · P(c) ] / P(X) &nbsp;&nbsp;|&nbsp;&nbsp; P(xᵢ | c) ~ N(μc, σc²)</div>
+        <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:14px;">
+          Dataset <strong>HTRU2 Pulsar Star Detection</strong> berasal dari survei radio astronomi High Time Resolution Universe Survey.
+          Setiap kandidat sinyal direpresentasikan oleh 8 statistik kontinu (Mean, SD, Excess Kurtosis, Skewness dari <em>Integrated Pulse Profile</em>
+          dan <em>DM-SNR Curve</em>) serta 1 atribut kategorikal pita observasi (<code>L-Band</code> / <code>S-Band</code>) untuk mendemonstrasikan
+          <code>LabelEncoder</code> dan <code>StandardScaler</code>.
+        </p>
+        <a class="btn-primary" href="{{ metrics.kaggle_url }}" target="_blank" rel="noopener">↗ Kunjungi Sumber Dataset di Kaggle</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="lightbox" class="modal" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Preview Grafik" />
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

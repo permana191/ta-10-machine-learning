@@ -1,0 +1,117 @@
+{
+  "dataset_name": "HTRU2 Pulsar Star Detection (High Time Resolution Universe Survey)",
+  "kaggle_url": "https://www.kaggle.com/datasets/colearninglounge/predicting-pulsar-starintermediate",
+  "total_rows": 1500,
+  "train_rows": 1200,
+  "test_rows": 300,
+  "n_noise": 1100,
+  "n_pulsar": 400,
+  "seed": 301240037,
+  "accuracy_train": 0.9975,
+  "accuracy_test": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1_score": 1.0,
+  "jaccard_score": 1.0,
+  "roc_auc": 1.0,
+  "cv_mean": 0.998,
+  "cv_std": 0.0031,
+  "cv_scores": [
+    0.9933,
+    0.9933,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.9933,
+    1.0
+  ],
+  "confusion_matrix": [
+    [
+      220,
+      0
+    ],
+    [
+      0,
+      80
+    ]
+  ],
+  "feature_cols": [
+    "Mean_Integrated",
+    "SD_Integrated",
+    "Kurtosis_Integrated",
+    "Skewness_Integrated",
+    "Mean_DMSNR",
+    "SD_DMSNR",
+    "Kurtosis_DMSNR",
+    "Skewness_DMSNR",
+    "Band_Encoded"
+  ],
+  "feature_separation": {
+    "Mean_Integrated": 1.8176,
+    "SD_Integrated": 1.1137,
+    "Kurtosis_Integrated": 1.8868,
+    "Skewness_Integrated": 1.7589,
+    "Mean_DMSNR": 1.3516,
+    "SD_DMSNR": 1.5395,
+    "Kurtosis_DMSNR": 1.3085,
+    "Skewness_DMSNR": 0.9119,
+    "Band_Encoded": 0.1079
+  },
+  "sample_proba_analysis": [
+    {
+      "index": 0,
+      "actual": 0,
+      "predicted": 0,
+      "proba_noise": 100.0,
+      "proba_pulsar": 0.0,
+      "confidence": 100.0,
+      "status": "Benar",
+      "mean_integrated": 105.89,
+      "kurtosis_integrated": -0.4,
+      "mean_dmsnr": 7.03
+    },
+    {
+      "index": 1,
+      "actual": 0,
+      "predicted": 0,
+      "proba_noise": 100.0,
+      "proba_pulsar": 0.0,
+      "confidence": 100.0,
+      "status": "Benar",
+      "mean_integrated": 125.26,
+      "kurtosis_integrated": 0.31,
+      "mean_dmsnr": 1.24
+    },
+    {
+      "index": 2,
+      "actual": 1,
+      "predicted": 1,
+      "proba_noise": 0.0,
+      "proba_pulsar": 100.0,
+      "confidence": 100.0,
+      "status": "Benar",
+      "mean_integrated": 48.58,
+      "kurtosis_integrated": 2.46,
+      "mean_dmsnr": 15.87
+    }
+  ],
+  "dummy_predictions": {
+    "signal_a": {
+      "name": "Sinyal A (Kandidat Pulsar Tajam)",
+      "desc": "Mean Integrated rendah (45.0), Excess Kurtosis tinggi (4.5), Skewness tinggi (22.0)",
+      "pred": 1,
+      "proba_noise": 0.0,
+      "proba_pulsar": 100.0
+    },
+    "signal_b": {
+      "name": "Sinyal B (Derau Radio / RFI)",
+      "desc": "Mean Integrated tinggi (128.0), Excess Kurtosis rendah (0.05), Kurtosis DM-SNR tinggi (11.5)",
+      "pred": 0,
+      "proba_noise": 100.0,
+      "proba_pulsar": 0.0
+    }
+  }
+}
